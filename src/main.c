@@ -1,23 +1,27 @@
 // includes
 #include<stdio.h>
 #include<unistd.h>
+#include<string.h>
+#include <sys/wait.h>
 
 #define MAX_INPUT_SIZE 1024
 
 int main()
 {
-    int exit = 1;
-    char input[MAX_INPUT_SIZE];
-    char *args[256];
-    int status;
+    size_t bufferSize = 1024;
+    char *input;
+    char *args[MAX_INPUT_SIZE];
     int i;
+    int status;
     int return_code = 0;
 
-    do
+    while (1)
     {
-        prinf("clash> ");
-        pid_t child = fork();
-        fgets(input, sizeof[MAX_INPUT_SIZE], stdin);
+        printf("clash> ");
+        getline(&input, &bufferSize, stdin);
+
+        // remove trailing newline
+        input[strcspn(input, "\n")] = '\0';
 
         char *token = strtok(input, " ");
         i = 0;
@@ -28,21 +32,17 @@ int main()
             i++;
         }
         args[i] = NULL; // Last element must be NULL for execvp
-
+        int child = fork();
         if (child == 0)
         {
-            return_code = execvp(args[0], args + 1);
+            return_code = execvp(args[0], args);
             if (return_code == -1)
             {
-                perror("Command execution went wrong!!!!");
+                perror("");
             }
         }
-        
-        printf("%s\n", command);
-        if (strcmp(command, "exit") == 0)
-        {
-            exit = 0;
-        }
-    } while (exit == 1);
+        wait(&status);
+    }
+
     return 0;
 }
