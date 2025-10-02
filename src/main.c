@@ -1,10 +1,5 @@
 // includes
-#include<stdio.h>
-#include<unistd.h>
-#include<string.h>
-#include <sys/wait.h>
-
-#define MAX_INPUT_SIZE 1024
+#include "clash.h"
 
 int main()
 {
@@ -17,8 +12,9 @@ int main()
 
     while (1)
     {
-        printf("clash> ");
+        printf(PROMPT);
         getline(&input, &bufferSize, stdin);
+
 
         // remove trailing newline
         input[strcspn(input, "\n")] = '\0';
@@ -32,6 +28,13 @@ int main()
             i++;
         }
         args[i] = NULL; // Last element must be NULL for execvp
+
+        // Check builtIns
+        if (handle_builtin(args) == 0)
+            continue;
+        else if (handle_builtin(args) == 1)
+            continue;
+
         int child = fork();
         if (child == 0)
         {
