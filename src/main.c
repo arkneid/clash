@@ -15,7 +15,6 @@ int main()
         printf(PROMPT);
         getline(&input, &bufferSize, stdin);
 
-
         // remove trailing newline
         input[strcspn(input, "\n")] = '\0';
 
