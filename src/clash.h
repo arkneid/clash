@@ -1,0 +1,16 @@
+#ifndef CLASH_H
+#define CLASH_H
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <string.h>
+#include <sys/wait.h>
+
+#define MAX_INPUT_SIZE 1024
+#define PROMPT "clash --> "
+
+int handle_builtin(char **args);
+
+#endif // CLASH_H
+
