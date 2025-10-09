@@ -1,6 +1,66 @@
 // includes
 #include "clash.h"
 
+int array_size(char **args)
+{
+    int i = 0;
+    while(args[i] != NULL)
+    {
+        i++;
+    }
+
+    return i;
+}
+
+int command_export(char **args)
+{
+    char *command;
+    int i, j;
+    int delimiter_found = 0;
+    char variable[255];
+    char value[255];
+
+    if (array_size(args) != 2)
+    {
+        perror("export");
+        return 1;
+    }
+    else
+    {
+        command = args[1];
+        i = 0;
+        j = 0;
+        while(command[i] != '\0')
+        {
+            if (command[i] == '=')
+            {
+                delimiter_found = 1;
+                variable[j] = '\0';
+                j = 0;
+                i++;
+                continue;
+            }
+            
+            if (delimiter_found == 0)
+            {
+                variable[j] = command[i];
+                j++;
+            }
+            else
+            {
+                value[j] = command[i];
+                j++;
+            }
+
+            i++;
+        }
+        value[j] = '\0';
+        setenv(variable, value, 1);
+    }
+
+    return 0;
+}
+
 int command_cd(char **args)
 {
     char *currentFolder;
@@ -80,5 +140,12 @@ int handle_builtin(char **args)
     {
         return command_cd(args);
     }
+
+    // export
+    if (strcmp(args[0], "export") == 0)
+    {
+        return command_export(args);
+    }
+
     return 2;
 }
