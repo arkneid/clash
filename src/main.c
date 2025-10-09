@@ -13,6 +13,7 @@ int main()
     while (1)
     {
         printf(PROMPT);
+        fflush(stdout);
         getline(&input, &bufferSize, stdin);
 
         // remove trailing newline
@@ -41,9 +42,15 @@ int main()
             if (return_code == -1)
             {
                 perror("");
+                exit(EXIT_FAILURE);
             }
         }
-        wait(&status);
+        else if (child > 0)
+            wait(&status);
+        else
+        {
+            perror("fork");
+        }
     }
 
     return 0;
