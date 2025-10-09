@@ -6,24 +6,13 @@
 - Change directories with `cd`
 - Explore how a shell works under the hood
 
----
-
-## 🔧 Features
-
-- ✅ Run system commands (like `ls`, `cat`, `gcc`, etc.)
-- 📁 Built-in `cd` command to change directories
-- 🌍 Updates `PWD` and `OLDPWD` environment variables
-- 📌 Shows the current directory after using `cd`
-- ❗ Displays error messages when something goes wrong
-
----
 
 ## 🚀 How to Use
 
 ### 1. Compile the shell
 
 ```bash
-gcc -Wall -Wextra -Werror -o clash clash.h main.c builtin.c
+gcc -Wall -Wextra -Werror src/* -o clash
 ```
 
 ### 2. Run it
@@ -40,7 +29,6 @@ clash -->
 
 Now you can type commands!
 
----
 
 ## 📂 Examples
 
@@ -54,15 +42,12 @@ clash --> cd ..
 /home
 ```
 
----
-
 ## 📌 Notes
 
 * 🏠 `cd` with **no argument** takes you to your **home directory**
 * ❓ If you type an **unknown command**, it will try to run it as a program
 * 📛 If a **folder or command doesn’t exist**, an error is shown
 
----
 
 ## 🛠 To Improve
 
@@ -73,15 +58,14 @@ Planned future features:
 * [ ] Support for **redirection** (`>`, `<`)
 * [ ] Support for **background processes** (`&`)
 * [ ] Command **history**
+* [ ] Implementation of the **PS1** variable
 
----
 
 ## 👤 Author
 
 **Made by:** Arkneid
 **GitHub:** TBD
 
----
 
 ## 📄 License
 
