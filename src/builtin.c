@@ -1,6 +1,21 @@
 // includes
 #include "clash.h"
 
+int command_vesion(char **args)
+{
+    if (array_size(args) != 1)
+    {
+        perror("version");
+        return 1;
+    }
+    else
+    {
+        printf("C Language Shell v1.0");
+    }
+    
+    return 0;
+}
+
 int command_export(char **args)
 {
     char *command;
@@ -134,6 +149,12 @@ int handle_builtin(char **args)
     if (strcmp(args[0], "export") == 0)
     {
         return command_export(args);
+    }
+    
+    // version
+    if (strcmp(args[0], "version") == 0)
+    {
+        return command_version(args);
     }
 
     return 2;
