@@ -11,6 +11,7 @@
 #define PROMPT "clash --> "
 
 int handle_builtin(char **args);
+int array_size(char **args);
 
 #endif // CLASH_H
 
