@@ -3,3 +3,5 @@
 *.o
 clash
 *.zip
+test/
+plugins/*.so

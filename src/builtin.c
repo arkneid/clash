@@ -1,7 +1,7 @@
 // includes
 #include "clash.h"
 
-int command_vesion(char **args)
+int command_version(char **args)
 {
     if (array_size(args) != 1)
     {

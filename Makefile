@@ -2,13 +2,13 @@ SHELL := /bin/bash
 
 # Vars
 CC = gcc
-CFLAGS = -Wall -Werror -Wextra
+CFLAGS = -Wall -Werror -Wextra -ldl
 RM = rm -rf
 NAME = clash
 INSTALL_FOLDER = /usr/local
 
 # Source files
-SRC_FILES = src/main.c src/builtin.c src/common.c
+SRC_FILES = src/main.c src/builtin.c src/common.c src/handle_plugins.c
 OBJ_FILES = $(SRC_FILES:.c=.o)
 
 # make options
@@ -20,14 +20,21 @@ build: $(OBJ_FILES)
 	$(CC) $(CFLAGS) $(OBJ_FILES) -o $(NAME)
 
 install: all
+	sed -i '/\/usr\/local\/bin\/clash/d' /etc/shells
 	echo "$(INSTALL_FOLDER)/bin/clash" >> /etc/shells
 	cp -f $(NAME) $(INSTALL_FOLDER)/bin
+	$(SHELL) install_plugins.sh
+	mkdir -p /opt/clash/plugins
+	cp -fp ./plugins/*.so /opt/clash/plugins
+	chmod 755 /opt/clash/plugins -R
 
 uninstall: 
 	$(RM) $(INSTALL_FOLDER)/bin/$(NAME)
-	sed '/\/usr\/local\/bin\/clash$/d' /etc/shells
+	sed -i '/\/usr\/local\/bin\/clash/d' /etc/shells
+	$(RM) /opt/clash
 
 clean:
 	$(RM) $(OBJ_FILES) $(NAME)
+	$(RM) ./plugins/*.so
 
 .PHONY: all build install clean uninstall

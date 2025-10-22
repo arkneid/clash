@@ -12,6 +12,7 @@ int main()
 
     while (1)
     {
+        handle_plugins();
         printf(PROMPT);
         fflush(stdout);
         getline(&input, &bufferSize, stdin);
