@@ -2,7 +2,13 @@ SHELL := /bin/bash
 
 # Vars
 CC = gcc
-CFLAGS = -Wall -Werror -Wextra -ldl
+
+UNAME_S := $(shell uname -s)
+ifeq ($(UNAME_S),Linux)
+    LDLIBS += -ldl
+endif
+
+CFLAGS = -Wall -Werror -Wextra $(LDLIBS)
 RM = rm -rf
 NAME = clash
 INSTALL_FOLDER = /usr/local
