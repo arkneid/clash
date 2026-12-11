@@ -10,7 +10,7 @@
 #include <dirent.h>
 
 #define MAX_INPUT_SIZE 1024
-#define PROMPT "clash --> "
+extern const char *PROMPT;
 
 int handle_builtin(char **args);
 int array_size(char **args);

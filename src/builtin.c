@@ -10,7 +10,7 @@ int command_version(char **args)
     }
     else
     {
-        printf("C Language Shell v1.0");
+        printf("C Language Shell %s\n", VERSION);
     }
     
     return 0;
@@ -18,50 +18,69 @@ int command_version(char **args)
 
 int command_export(char **args)
 {
-    char *command;
-    int i, j;
-    int delimiter_found = 0;
-    char variable[255];
-    char value[255];
+    char *separator = NULL;
+    char *name = NULL;
+    char *value = NULL;
+    size_t size = 0;
+    size_t i = 1;
+    size_t j = 0;
+    size_t length = 0;
+    char *stringToCheck = NULL;
 
-    if (array_size(args) != 2)
+    for (size_t k = 1; args[k] != NULL; k++)
+        length += strlen(args[k]) + 1;
+
+    stringToCheck = malloc(sizeof(char) * length);
+
+    if (args[1] == NULL)
     {
-        perror("export");
+        fprintf(stderr, "Usage: export NAME=VALUE\n");
+	return 1;
+    }
+
+    while (args[size] != NULL)
+	    size++;
+
+    while (i < size)
+    {
+	size_t z = 0;
+	while (args[i][z] != '\0')
+	{
+	    stringToCheck[j] = args[i][z];
+	    j++;
+	    z++;
+	}
+	if (i + 1 < size)
+	{
+	    stringToCheck[j] = ' ';
+	    j++;
+	}
+        i++;
+    }
+   
+    stringToCheck[j] = '\0';
+    printf("%s\n", stringToCheck);
+    separator = strchr(stringToCheck, '=');
+
+    if (separator == NULL)
+    {
+	fprintf(stderr, "export: Invalid format\n");
+	free(stringToCheck);
         return 1;
     }
-    else
-    {
-        command = args[1];
-        i = 0;
-        j = 0;
-        while(command[i] != '\0')
-        {
-            if (command[i] == '=')
-            {
-                delimiter_found = 1;
-                variable[j] = '\0';
-                j = 0;
-                i++;
-                continue;
-            }
-            
-            if (delimiter_found == 0)
-            {
-                variable[j] = command[i];
-                j++;
-            }
-            else
-            {
-                value[j] = command[i];
-                j++;
-            }
 
-            i++;
-        }
-        value[j] = '\0';
-        setenv(variable, value, 1);
+    *separator = '\0';
+    name = stringToCheck;
+    value = separator + 1;
+
+    if (setenv(name, value, 1) == -1)
+    {
+	perror("export");
+	free(stringToCheck);
+        return 1;
     }
 
+    free(stringToCheck);
     return 0;
 }
 
@@ -75,7 +94,7 @@ int command_cd(char **args)
     {
         currentFolder = getenv("HOME");
         setenv("OLDPWD", getenv("PWD"), 1);
-        if (chdir(currentFolder) != 0)
+        if (chdir(currentFolder) == -1)
         {
             perror("cd");
             return 1;
@@ -90,7 +109,7 @@ int command_cd(char **args)
         {
             char *oldPWD;
 
-            if (chdir(getenv("OLDPWD")) != 0)
+            if (chdir(getenv("OLDPWD")) == -1)
             {
                 perror("cd");
                 return 1;
@@ -117,7 +136,7 @@ int command_cd(char **args)
                 return 1;
             }
 
-            if (chdir(args[1]) != 0)
+            if (chdir(args[1]) == -1)
             {
                 perror("cd");
                 return 1;
