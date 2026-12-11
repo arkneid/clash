@@ -32,6 +32,7 @@ Whether you're learning systems programming, building a tailored shell environme
 - ✅ Built-ins: `cd`, `export`, `version`, `exit`
 - ✅ `cd` with no argument goes to `$HOME`; `cd -` goes back to the previous directory
 - ✅ Plugins loaded at runtime from shared libraries (`.so`) — no recompilation needed
+- ✅ Customizable prompt through the `PS1` variable (via the bundled `ps1` plugin)
 - ✅ Errors reported via `perror` for failed commands and missing paths
 - ✅ Clean, readable C codebase — ideal for learning
 
@@ -55,9 +56,15 @@ cd clash
 # Build using make
 make
 
-# Or compile manually (-ldl is needed on Linux for the plugin loader)
-gcc -Wall -Wextra -Werror src/*.c -o clash -ldl
+# Or compile manually
+gcc -Wall -Wextra -Werror -DVERSION=\"v1.0\" -rdynamic src/*.c -o clash -ldl
 ```
+
+Notes on the flags:
+
+- `-DVERSION=\"v1.0\"` defines the version string printed by `version` (the build fails without it).
+- `-rdynamic` exports the shell's own symbols (such as `PROMPT`) so plugins can use them.
+- `-ldl` is needed on Linux for the plugin loader (`dlopen`/`dlsym`).
 
 ### Install
 
@@ -96,6 +103,8 @@ You'll be greeted with the Clash prompt:
 clash -->
 ```
 
+If `PS1` is set and the `ps1` plugin is installed, its value is used as the prompt instead (see [Custom prompt](#custom-prompt-ps1)).
+
 ---
 
 ## Usage
@@ -115,6 +124,9 @@ clash --> cd
 # Set an environment variable
 clash --> export EDITOR=vim
 
+# Change the prompt (needs the ps1 plugin)
+clash --> export PS1=my-shell>
+
 # List files / run any installed program
 clash --> ls -la
 clash --> python3 script.py
@@ -133,17 +145,28 @@ clash --> exit
 | `cd` | Go to `$HOME` |
 | `cd <path>` | Go to `<path>`; updates `PWD` and `OLDPWD` |
 | `cd -` | Go to `$OLDPWD` (the previous directory) |
-| `export NAME=value` | Set an environment variable (exactly one argument) |
+| `export NAME=value` | Set an environment variable. All arguments are joined with single spaces, so `export PS1=my shell >` sets `PS1` to `my shell >`. The resulting `NAME=value` is echoed back |
 | `version` | Print `C Language Shell v1.0` |
 | `exit` | Exit the shell |
 
 Anything else is run as a program with `execvp`, so it is looked up on `$PATH`.
 
+### Custom prompt (PS1)
+
+The `ps1` plugin (`plugins/ps1.c`) replaces the default `clash --> ` prompt with the value of the `PS1` environment variable. Since plugins run before every prompt, a new value takes effect on the next line:
+
+```bash
+clash --> export PS1=[clash]$
+[clash]$
+```
+
+The value is printed as-is: escape sequences like `\u`, `\w` or `\h` are not expanded. If `PS1` is not set, the default prompt is used.
+
 ### Limitations
 
 - Input is split on spaces only: there is no quoting (`"..."`, `'...'`), escaping, or variable expansion (`$VAR`).
 - Input lines are limited to 1024 words.
-- `export` expects a single `NAME=value` argument; values with spaces aren't supported.
+- Because input is split on spaces, `export` collapses repeated spaces into one and drops leading/trailing spaces. For example, a `PS1` ending in a space can't be set.
 
 ---
 
@@ -164,7 +187,7 @@ Before printing **each prompt**, Clash:
 3. Looks up `ignite_plugin` with `dlsym` and calls it
 4. Unloads it with `dlclose`
 
-Plugins don't keep state between prompts. If a plugin fails to load or doesn't export `ignite_plugin`, Clash prints the error and skips the rest of the plugins for that prompt.
+Plugins are loaded in directory order (not guaranteed to be alphabetical) and don't keep state between prompts. If a plugin fails to load or doesn't export `ignite_plugin`, Clash prints the error and skips the rest of the plugins for that prompt.
 
 ### Writing a plugin
 
@@ -179,7 +202,34 @@ void ignite_plugin()
 }
 ```
 
-Then reinstall:
+### Accessing the shell from a plugin
+
+Clash is linked with `-rdynamic`, so a plugin can use the shell's global symbols by declaring them `extern`. The shell currently exposes:
+
+| Symbol | Declared in | Description |
+|---|---|---|
+| `const char *PROMPT` | `src/clash.h` | The string printed as the prompt. Point it at another string to change the prompt |
+
+This is how the `ps1` plugin works:
+
+```c
+#include <stdlib.h>
+
+extern const char *PROMPT;
+
+void ignite_plugin()
+{
+    char *ps1Content = getenv("PS1");
+    if (ps1Content != NULL)
+        PROMPT = ps1Content;
+}
+```
+
+The string `PROMPT` points to must stay valid after the plugin is unloaded, so don't point it at a string literal inside the plugin or at local memory.
+
+### Installing a plugin
+
+After adding a plugin to `plugins/`, reinstall:
 
 ```bash
 sudo make install
@@ -196,8 +246,7 @@ Example plugins in this repo:
 
 | File | Behavior |
 |---|---|
-| `plugins/hello.c` | Prints `Hello World!!!!` (no trailing newline, so it lands right before the prompt) |
-| `plugins/mine.c` | Prints `Mine!!!!` |
+| `plugins/ps1.c` | Uses `$PS1` as the prompt when it is set (see [Custom prompt](#custom-prompt-ps1)) |
 
 > ⚠️ Plugins run as native code inside the shell process. Only install plugins you trust.
 
@@ -212,7 +261,7 @@ Planned features for future releases:
 - [ ] **I/O Redirection** — `>`, `<`, `>>`
 - [ ] **Background processes** — `&`
 - [ ] **Command history** — up/down arrow navigation
-- [ ] **PS1 variable** — customizable prompt
+- [x] **PS1 variable** — customizable prompt
 - [x] **Plugin API documentation**
 - [ ] **Plugin hooks** — let plugins register commands, not just run before the prompt
 - [ ] **Quoting & variable expansion** — `"..."`, `'...'`, `$VAR`

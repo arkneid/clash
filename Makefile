@@ -5,10 +5,11 @@ CC = gcc
 
 UNAME_S := $(shell uname -s)
 ifeq ($(UNAME_S),Linux)
-    LDLIBS += -ldl
+    LDLIBS = -ldl 
 endif
 
-CFLAGS = -Wall -Werror -Wextra $(LDLIBS)
+CFLAGS = -Wall -Werror -Wextra -DVERSION=\"v1.0\"
+LDFLAGS = -rdynamic
 RM = rm -rf
 NAME = clash
 INSTALL_FOLDER = /usr/local
@@ -23,7 +24,7 @@ all: build
 $(OBJ_FILES): $(SRC_FILES)
 
 build: $(OBJ_FILES)
-	$(CC) $(CFLAGS) $(OBJ_FILES) -o $(NAME)
+	$(CC) $(CFLAGS) $(LDFLAGS) $(OBJ_FILES) -o $(NAME) $(LDLIBS)
 
 install: all
 	sed -i '/\/usr\/local\/bin\/clash/d' /etc/shells

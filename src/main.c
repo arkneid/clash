@@ -1,6 +1,8 @@
 // includes
 #include "clash.h"
 
+const char *PROMPT = "clash --> ";
+
 int main()
 {
     size_t bufferSize = 1024;
@@ -13,7 +15,7 @@ int main()
     while (1)
     {
         handle_plugins();
-        printf(PROMPT);
+        printf("%s", PROMPT);
         fflush(stdout);
         getline(&input, &bufferSize, stdin);
 
