@@ -1,6 +1,18 @@
 // includes
 #include "clash.h"
 
+int command_unset(char **args)
+{
+    if (array_size(args) != 2)
+    {
+        perror("unset");
+        return 1;
+    }
+    unsetenv(args[1]);
+    return 0;
+
+}
+
 int command_version(char **args)
 {
     if (array_size(args) != 1)
@@ -174,6 +186,12 @@ int handle_builtin(char **args)
     if (strcmp(args[0], "version") == 0)
     {
         return command_version(args);
+    }
+
+    // unset
+    if (strcmp(args[0], "unset") == 0)
+    {
+	return command_unset(args);
     }
 
     return 2;
