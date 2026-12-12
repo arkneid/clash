@@ -71,7 +71,6 @@ int command_export(char **args)
     }
    
     stringToCheck[j] = '\0';
-    printf("%s\n", stringToCheck);
     separator = strchr(stringToCheck, '=');
 
     if (separator == NULL)
