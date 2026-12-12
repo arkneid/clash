@@ -1,7 +1,7 @@
 // includes
 #include "clash.h"
 
-const char *PROMPT = "clash --> ";
+const char *PROMPT;
 
 int main()
 {
@@ -15,6 +15,10 @@ int main()
     while (1)
     {
         handle_plugins();
+	if (getenv("PS1") == NULL)
+	{
+	    PROMPT = "clash --> ";
+	}
         printf("%s", PROMPT);
         fflush(stdout);
         getline(&input, &bufferSize, stdin);
