@@ -95,6 +95,40 @@ int command_export(char **args)
     return 0;
 }
 
+// checks if the word looks like NAME=value
+static int is_assignment(const char *word)
+{
+    // name must start with a letter or '_'
+    if (!isalpha((unsigned char)word[0]) && word[0] != '_')
+        return 0;
+
+    for (int k = 1; word[k] != '\0'; k++)
+    {
+        if (word[k] == '=')
+            return 1;
+        // invalid char in the name
+        if (!isalnum((unsigned char)word[k]) && word[k] != '_')
+            return 0;
+    }
+    // no '=' found
+    return 0;
+}
+
+// NAME=value works the same as export NAME=value
+int command_assign(char **args)
+{
+    char *export_args[MAX_INPUT_SIZE + 1];
+    int k;
+
+    // put "export" in front of the args
+    export_args[0] = "export";
+    for (k = 0; args[k] != NULL; k++)
+        export_args[k + 1] = args[k];
+    export_args[k + 1] = NULL;
+
+    return command_export(export_args);
+}
+
 int command_cd(char **args)
 {
     char *currentFolder;
@@ -191,6 +225,12 @@ int handle_builtin(char **args)
     if (strcmp(args[0], "unset") == 0)
     {
 	return command_unset(args);
+    }
+
+    // NAME=value
+    if (is_assignment(args[0]))
+    {
+        return command_assign(args);
     }
 
     return 2;
